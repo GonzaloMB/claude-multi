@@ -25,6 +25,8 @@ main() {
   if [[ -e $settings ]]; then
     settings=${settings:A}
     cp -p $settings $dest/backups/settings.json.$ts
+    # The new file starts as a copy, so it keeps settings.json's permissions (it may hold keys).
+    cp -p $settings $settings.claude-multi.tmp
     jq --arg hook "$dest/hook.zsh" --arg mod "$dest/mod/accounts" '
       def without_hook: map(.hooks |= map(select(.command != $hook))) | map(select(.hooks | length > 0));
       if .hooks.SessionStart then .hooks.SessionStart |= without_hook else . end

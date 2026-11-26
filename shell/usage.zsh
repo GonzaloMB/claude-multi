@@ -37,7 +37,8 @@ user=${USER:-$(id -un)}
 svc=$(cc_keychain $id)
 creds=
 read_creds() { creds=$(security find-generic-password -a $user -s $svc -w 2>/dev/null) }
-field()      { jq -r ".claudeAiOauth.$1 // empty" <<<$creds 2>/dev/null }
+# Through a pipe: a zsh here-string (<<<) is a temporary file, and the login must not touch disk.
+field()      { print -r -- $creds | jq -r ".claudeAiOauth.$1 // empty" 2>/dev/null }
 # Valid for 5 more minutes, as Claude Code judges it before it renews.
 is_fresh()   { local e=$(field 'expiresAt | floor'); [[ $e == <-> ]] && (( e / 1000 > EPOCHSECONDS + 300 )) }
 

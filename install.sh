@@ -66,6 +66,8 @@ main() {
   settings=${settings:A}
   jq empty $settings 2>/dev/null || die "$settings isn't valid JSON: fix it and run the installer again."
   cp -p $settings $dest/backups/settings.json.$ts
+  # The new file starts as a copy, so it keeps settings.json's permissions (it may hold keys).
+  cp -p $settings $settings.claude-multi.tmp
   jq --arg hook "$dest/hook.zsh" --arg oldhook "$old/hook.zsh" --arg oldmod "$old/mod/accounts" '
     def without_old: map(.hooks |= map(select(.command != $oldhook))) | map(select(.hooks | length > 0));
     def with_hook($matcher):
@@ -106,6 +108,8 @@ main() {
   else
     # Fallback: load it from its folder, as Claude Code loads a plugin under development.
     warn "Couldn't install the mod as a plugin (see ${dest/#$HOME/~}/backups/plugin-install.$ts.log): loading it from its folder instead."
+    # The new file starts as a copy, so it keeps settings.json's permissions (it may hold keys).
+    cp -p $settings $settings.claude-multi.tmp
     jq --arg mod "$dest/mod/accounts" '
       .env.CLAUDE_CODE_PLUGIN_DIRS = ((.env.CLAUDE_CODE_PLUGIN_DIRS // "") | split(":") | map(select(. != "" and . != $mod)) + [$mod] | join(":"))
     ' $settings > $settings.claude-multi.tmp
