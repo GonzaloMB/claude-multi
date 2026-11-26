@@ -1,0 +1,14 @@
+{
+  "name": "claude-multi",
+  "description": "claude-multi: run several Claude Code accounts as one",
+  "owner": {
+    "name": "GonzaloMB"
+  },
+  "plugins": [
+    {
+      "name": "accounts",
+      "source": "./mod/accounts",
+      "description": "/account for claude-multi: every Claude Code account with its live usage, and one keypress to carry the conversation over to another when a usage limit hits"
+    }
+  ]
+}

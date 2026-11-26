@@ -1,0 +1,11 @@
+{
+  "name": "accounts",
+  "version": "1.0.0",
+  "description": "/account for claude-multi: every Claude Code account with its live usage, and one keypress to carry the conversation over to another when a usage limit hits",
+  "author": {
+    "name": "GonzaloMB"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/GonzaloMB/claude-multi",
+  "types": "./types/index.d.ts"
+}

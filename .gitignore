@@ -1,0 +1,7 @@
+# Written by Claude Code when it loads the mod
+**/.claude-plugin/types/
+# Runtime data, never part of the repository
+state/
+backups/
+.DS_Store
+*.log
