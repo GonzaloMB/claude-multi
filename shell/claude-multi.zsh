@@ -11,16 +11,16 @@
 #   account add <letter> add another account (then open it with claude-<letter> and /login)
 #
 # Inside Claude:
-#   /account             account picker (press an account's letter)
+#   /account             every account and its usage, then a question: which one to move to
 #   /account c           moves THIS conversation to account C (it reopens by itself)
-# When the usage limit hits, a question shows above the prompt: continue on another account,
-# wait here until the limit resets (it carries on by itself), or stay. See CC_AT_LIMIT.
+# When the usage limit hits, a question opens in place of the prompt: continue on another account,
+# wait here until the limit resets (it carries on by itself), or Claude Code's own options. See CC_AT_LIMIT.
 
 export CLAUDE_MULTI_HOME=${CLAUDE_MULTI_HOME:-$HOME/.config/claude-multi}
 source $CLAUDE_MULTI_HOME/lib.zsh
 
 # What happens when an account hits its usage limit:
-#   ask    = ask above the prompt: continue on another account, wait for the reset, or stay (default)
+#   ask    = ask in place of the prompt: continue on another account, wait for the reset, or stay (default)
 #   switch = close at once and carry on by itself on the next free account
 #   stop   = nothing: just Claude Code's own message
 export CC_AT_LIMIT=${CC_AT_LIMIT:-ask}

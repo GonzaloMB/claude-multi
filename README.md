@@ -24,19 +24,18 @@ The catch has always been the juggling: logging out and back in, losing your con
 ## What you get
 
 - **One `claude` command.** It opens the account with room left. If your default account is at its limit, it opens the next one.
-- **No dead end at the limit.** Instead of Claude Code's upgrade menu, you get a question:
+- **No dead end at the limit.** Instead of Claude Code's upgrade menu, you get a question, in Claude Code's own dialog in place of the prompt:
   ```
-  ⚠ Account A hit its usage limit (resets 23:00). What now?
-  1: Continue on account B  you@work.com · 5h 12% · week 30%
-  2: Wait here: carry on by itself at 23:01
-  3: Claude Code's own options  usage credits, upgrade…
-  4: Do nothing for now
+  Account A hit its usage limit (resets 23:00). How should this conversation go on?
+  ❯ 1. Continue on account B · 5h 12% · week 30%
+    2. Wait here: carry on by itself at 23:01
+    3. Claude Code's own options: usage credits, upgrade…
   ```
-  Press `1` and the same conversation reopens on account B, and Claude carries on where it stopped.
+  Press Enter (or `1`) and the same conversation reopens on account B, and Claude carries on where it stopped. Esc leaves it for now: a line above the prompt and the status line say `/account` brings the question back.
 - **One setup shared by every account.** Sessions, history, memory, `CLAUDE.md`, settings, skills, agents, commands and plugins are shared, so `--resume` works across accounts. Logins stay separate.
 - **Real usage for every account.** You see each account's live 5-hour and weekly figures, the same numbers `/usage` shows, counted across all your devices:
   - in the status line: `Account A · one · 5h 33% · week 80%`
-  - in `/account` inside Claude, a picker where pressing a letter moves the conversation to that account
+  - in `/account` inside Claude: every account and its usage, then a question that moves the conversation to the one you pick
   - in `claude --account --status` in your terminal
 - **Wait instead of switching.** Choose *wait* and the session continues by itself the minute the limit resets.
 
@@ -88,7 +87,7 @@ Your main account is `a` (`~/.claude`, as always). Add `c`, `d`… the same way.
 
 | Inside Claude | |
 |---|---|
-| `/account` | picker with every account and its usage; press a letter to move there |
+| `/account` | every account and its usage, then a question: pick one to move this conversation there |
 | `/account b` | move this conversation to account B (it reopens there) |
 | `/account other` | move it to the next account that has room |
 

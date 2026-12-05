@@ -23,18 +23,16 @@ export type Account = {
   isDefault: boolean
 }
 
+/** Every account as the questions and the line above the prompt draw them. */
 export type View = {
   accounts: Account[]
-  isUnderLauncher: boolean
   /** True while usage.zsh is asking the API for fresh readings. */
   isRefreshing: boolean
-  sessionId: string
   tzOffsetMin: number
   now: number
-  message?: string
 }
 
-/** The question above the prompt after this session's account hit its usage limit. */
+/** This session's account hit its usage limit: the question, and the line above the prompt once it's left. */
 export type Alert = {
   /** The account that hit its limit. */
   from: Acct
@@ -42,6 +40,8 @@ export type Alert = {
   until: number
   /** Set once "wait" was chosen: when the conversation carries on by itself (ms). */
   waitUntil?: number
+  /** True while the question is open in Claude Code's dialog. */
+  isAsking?: boolean
 }
 
 declare module 'claude-code' {

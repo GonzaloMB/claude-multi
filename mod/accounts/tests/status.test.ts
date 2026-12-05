@@ -94,6 +94,15 @@ test('a window that moves during a turn reaches the status line and the saved re
   expect(saved.limits[0]?.percentUsed).toBe(42.4)
 })
 
+test('at its limit the status line says until when, and that /account switches', async ($, on) => {
+  const w = world(on)
+  w.files[`${STATE}/limit-b`] = String(Date.parse(FIVE_H_RESET) / 1000)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  await w.clock.settle()
+
+  expect(w.statuses.at(-1)).toBe('Account B · two · 5h 41% · week 99% · at its limit until 18:30 · /account to switch')
+})
+
 test('between turns the status line picks up what other sessions spent, once a minute', async ($, on) => {
   let isElsewhereSpent = false
   const w = world(on, {

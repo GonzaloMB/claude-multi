@@ -99,10 +99,15 @@ main() {
 [[ -r \"$file\" ]] && source \"$file\"" >> $zshrc
   fi
 
-  # The /account mod, installed from the folder above (a local marketplace): an update
-  # is the files copied in, read again by the next session or /reload-plugins.
+  # The /account mod, installed from the folder above (a local marketplace). Claude Code
+  # loads its own copy of each version, so an update is the files copied in plus
+  # `plugin update`, which takes the new version's copy for the next sessions.
   if command claude plugin list --json </dev/null 2>/dev/null | jq -e 'any(.[]; .id == "accounts@claude-multi")' >/dev/null; then
-    say "The /account mod is installed: new sessions load this version."
+    if command claude plugin update accounts@claude-multi </dev/null >$dest/backups/plugin-update.$ts.log 2>&1; then
+      say "The /account mod is up to date: new sessions load this version."
+    else
+      warn "Couldn't update the /account mod (see ${dest/#$HOME/~}/backups/plugin-update.$ts.log): run claude plugin update accounts@claude-multi"
+    fi
   elif command claude plugin install accounts --marketplace $dest </dev/null >$dest/backups/plugin-install.$ts.log 2>&1; then
     say "Installed the /account mod."
   else
