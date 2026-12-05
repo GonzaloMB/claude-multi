@@ -1,6 +1,6 @@
 {
   "name": "accounts",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "/account for claude-multi: every Claude Code account with its live usage, and a question at a usage limit that carries the conversation over to another account",
   "author": {
     "name": "GonzaloMB"
