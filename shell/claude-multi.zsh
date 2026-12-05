@@ -31,6 +31,11 @@ CC_SWITCH_PROMPT=${CC_SWITCH_PROMPT-"The previous session was cut off by the oth
 
 zmodload zsh/datetime 2>/dev/null
 
+# Claude Code's Bash tool runs commands in a copy of this shell that keeps its functions but
+# drops those starting with _ and every unexported variable: there, `claude`, `claude-<letter>`
+# and `account` load this file again before running.
+cc_load() { (( $+functions[_cc_launch] )) || source ${CLAUDE_MULTI_HOME:-$HOME/.config/claude-multi}/claude-multi.zsh }
+
 typeset -g _CC_STATE=$CLAUDE_MULTI_HOME/state
 # claude subcommands that don't open a conversation: they run directly, without the launcher.
 typeset -ga _CC_SUBCMDS=(agents attach auth auto-mode doctor gateway import install logs mcp
@@ -170,6 +175,7 @@ _cc_launch() {
 }
 
 claude() {
+  cc_load
   case $1 in
     --account|--accounts|--account=*) _cc_account_flag "$@" ;;
     *) _cc_launch '' "$@" ;;
@@ -196,13 +202,14 @@ _cc_account_flag() {
   _cc_launch $id "$@"
 }
 # claude-a, claude-b, … one per account.
-_cc_define() { local id; for id in $(cc_accounts); do eval "claude-$id() { _cc_launch $id \"\$@\" }"; done }
+_cc_define() { local id; for id in $(cc_accounts); do eval "claude-$id() { cc_load; _cc_launch $id \"\$@\" }"; done }
 _cc_define
 
 # account                → see every account, with its global usage read afresh
 # account <letter>       → choose the default account for new sessions
 # account add <letter>   → add an account
 account() {
+  cc_load
   setopt local_options no_prompt_subst   # as in _cc_launch: print -P lines hold emails and usage
   local id def usage plan tags rc
   local -a ids=($(cc_accounts))
