@@ -99,6 +99,16 @@ The switch reopens the conversation in a fresh process on the other account. If 
 
 <p align="center"><img src="https://raw.githubusercontent.com/GonzaloMB/gonnawork/main/screenshots/stats-panel.jpg" alt="gonnawork's Stats panel with three claude-multi accounts" width="340"></p>
 
+### More mods for Claude Code
+
+Small mods that fix other everyday annoyances. Each one installs on its own, never calls the model and spends no credits.
+
+| Mod | What it does | Install in Claude Code |
+|---|---|---|
+| [claude-progress](https://github.com/GonzaloMB/claude-progress) | A progress bar above the prompt while Claude works | `/plugin install progress --marketplace GonzaloMB/claude-progress` |
+| [claude-thumbnails](https://github.com/GonzaloMB/claude-thumbnails) | Previews of the images you attach, before and after sending | `/plugin install thumbnails --marketplace GonzaloMB/claude-thumbnails` |
+| [claude-paste](https://github.com/GonzaloMB/claude-paste) | Edit a pasted block in a roomy panel before you send it | `/plugin install paste --marketplace GonzaloMB/claude-paste` |
+
 ## Settings
 
 Set these in `~/.zshrc` **before** the `source` line:
