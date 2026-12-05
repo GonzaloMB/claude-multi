@@ -20,7 +20,7 @@ export CLAUDE_MULTI_HOME=${CLAUDE_MULTI_HOME:-$HOME/.config/claude-multi}
 source $CLAUDE_MULTI_HOME/lib.zsh
 
 # What happens when an account hits its usage limit:
-#   ask    = ask in place of the prompt: continue on another account, wait for the reset, or stay (default)
+#   ask    = ask in place of the prompt: continue on another account, wait for the reset, or Claude Code's own options (default)
 #   switch = close at once and carry on by itself on the next free account
 #   stop   = nothing: just Claude Code's own message
 export CC_AT_LIMIT=${CC_AT_LIMIT:-ask}

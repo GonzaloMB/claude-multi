@@ -548,7 +548,11 @@ function brief(a: Account, v: View): string {
 
 /** Moves the conversation, saying so in the transcript (where the steps stay when it can't reopen itself). */
 async function continueOn($: EngineInterface, id: Acct): Promise<void> {
-  $.ui.log((await choose($, id)).text)
+  try {
+    $.ui.log((await choose($, id)).text)
+  } catch {
+    $.ui.log(`Couldn't move this conversation to account ${upper(id)}. /account to try again.`)
+  }
 }
 
 // ── Questions, in Claude Code's own dialog ─────────────────────────────────
@@ -600,9 +604,26 @@ const setAsking = ($: EngineInterface, isAsking: boolean) =>
 
 /** The question at a usage limit: another account with room, wait, or Claude Code's own options. */
 async function askAtLimit($: EngineInterface): Promise<void> {
+  // Take the question's place in one step: two callers (the limit hook and /account) can't both open it.
+  let isMine = false
+  await update($, alert, x => {
+    isMine = Boolean(x && !x.isAsking)
+    return x ? { ...x, isAsking: true } : x
+  })
+  if (!isMine) return
+  try {
+    await openLimitQuestion($)
+  } finally {
+    await setAsking($, false)
+  }
+}
+
+async function openLimitQuestion($: EngineInterface): Promise<void> {
   const a = await read($, alert)
-  if (!a || a.isAsking) return
+  if (!a) return
   const v = await read($, view)
+  // A limit that has reset (and nobody waits on) is over: no question about it.
+  if (!a.waitUntil && a.until <= v.now) return endAlert($)
   const T = upper(a.from)
   const free = v.accounts.filter(x => x.id !== a.from && x.email && !accountFullUntil(x, v.now))
   const choices: Choices = new Map()
@@ -625,12 +646,7 @@ async function askAtLimit($: EngineInterface): Promise<void> {
     : `Account ${T} hit its usage limit (resets ${clock(a.until, v)}).${none} How should this conversation go on?`
   // Never a lone option: the dialog would pad it with Yes/No.
   if (choices.size < 2) choices.set('Not now', nothing)
-  await setAsking($, true)
-  try {
-    await ask($, 'Usage limit', question, choices)
-  } finally {
-    await setAsking($, false)
-  }
+  await ask($, 'Usage limit', question, choices)
 }
 
 // ── Claude Code's own menu at the limit ────────────────────────────────────
@@ -737,7 +753,10 @@ export const register: Register = on => {
     if (await $.session.surface()) {
       const v = await freshView($)
       const a = await read($, alert)
-      if (a && a.from === (await paths($)).current) void askAtLimit($).catch(() => undefined)
+      // An alert whose reset has passed (and nobody waits on) is over: the plain account question.
+      const isLive = a && a.from === (await paths($)).current && (a.waitUntil || a.until > v.now)
+      if (a && !isLive && a.from === (await paths($)).current) await endAlert($)
+      if (isLive) void askAtLimit($).catch(() => undefined)
       else void askAccount($, v).catch(() => undefined)
       return { text: describe(v), isTextDisplayOnly: true }
     }

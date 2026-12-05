@@ -34,7 +34,7 @@ const READING_B: Snapshot = {
 type Reply = { pick: string } | { type: string } | null
 type Asked = { header: string; question: string; options: string[] }
 
-type WorldOptions = { atLimit?: boolean; bLoggedIn?: boolean; mode?: string }
+type WorldOptions = { atLimit?: boolean; bLoggedIn?: boolean; mode?: string; resetsAt?: string }
 
 /**
  * A session on account A, opened by the launcher, with account B beside it:
@@ -42,7 +42,7 @@ type WorldOptions = { atLimit?: boolean; bLoggedIn?: boolean; mode?: string }
  * lines and the processes run recorded. `w.replies` answers the dialog, one per
  * question, Esc when none is left; `w.hold` keeps the next question open.
  */
-function world(on: On, { atLimit = true, bLoggedIn = true, mode }: WorldOptions = {}) {
+function world(on: On, { atLimit = true, bLoggedIn = true, mode, resetsAt = RESET }: WorldOptions = {}) {
   const files: Record<string, string> = {
     '/h/.claude.json': JSON.stringify({ oauthAccount: { emailAddress: 'one@example.com' } }),
     [`${STATE}/usage-b.json`]: JSON.stringify(READING_B),
@@ -54,7 +54,7 @@ function world(on: On, { atLimit = true, bLoggedIn = true, mode }: WorldOptions 
   const logs: string[] = []
   const runs: string[][] = []
   let hold: Promise<void> | undefined
-  const rateLimits: SessionRateLimit[] = atLimit ? [{ kind: 'five_hour', percentUsed: 100, resetsAt: RESET }] : []
+  const rateLimits: SessionRateLimit[] = atLimit ? [{ kind: 'five_hour', percentUsed: 100, resetsAt }] : []
   const clock = mock.clock(on, { now: NOW })
   mock.env(on, { HOME: '/h', CC_MULTI_TOKEN: 'ccm-123-456', ...(mode ? { CC_AT_LIMIT: mode } : {}) })
   on('fs.list', (_, e) => {
@@ -301,4 +301,23 @@ test('the mark of a limit lapses: a /rate-limit-options typed minutes later open
   await w.clock.advance(5 * 60_000)
   await $.command.run(run())
   expect(w.claudeMenus).toHaveLength(1)
+})
+
+test('a reset days away is not offered as a wait', async ($, on) => {
+  const w = world(on, { resetsAt: '2026-11-29T14:00:00.000Z' })
+  await $.classic.StopFailure({ error: 'rate_limit' })
+  await w.clock.settle()
+
+  expect(w.asked[0]?.options).toEqual(['Continue on account B · 5h 12% · week 30%', "Claude Code's own options: usage credits, upgrade…"])
+})
+
+test('/account after the limit has reset asks the account question, not the stale limit one', async ($, on) => {
+  const w = world(on)
+  await $.classic.StopFailure({ error: 'rate_limit' })
+  await w.clock.settle()
+  await w.clock.advance(10 * 3600_000)
+
+  await $.command.run(command('account'))
+  await w.clock.settle()
+  expect(w.asked[1]?.header).toBe('Account')
 })
