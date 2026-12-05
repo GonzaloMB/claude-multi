@@ -6,6 +6,14 @@
     "name": "GonzaloMB"
   },
   "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "claude-code-mod",
+    "claude-code-plugin",
+    "multi-account",
+    "usage-limit",
+    "macos"
+  ],
   "repository": "https://github.com/GonzaloMB/claude-multi",
   "types": "./types/index.d.ts"
 }
